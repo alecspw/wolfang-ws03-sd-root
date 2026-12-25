@@ -1,0 +1,2 @@
+# Keep LF on every checkout — the payload files must be LF for the camera busybox.
+* text=auto eol=lf

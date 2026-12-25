@@ -1,0 +1,15 @@
+# Minimal go2rtc stream block for a WS03 running vidcat.
+# The camera is its own RTSP server (vidcat reads ipc's shared memory and
+# republishes the already-encoded H.264 — no ffmpeg, no re-encode on any host).
+#
+# Replace <camera-ip> with the camera's LAN address.
+#   HD  -> port 8555  (e.g. h264 2304x1296)
+#   SD  -> port 8556  (e.g. h264 640x360)
+#
+# Add this under the top-level `streams:` key in your go2rtc.yaml:
+
+streams:
+  ws03:
+    - rtsp://<camera-ip>:8555/
+  ws03_sd:
+    - rtsp://<camera-ip>:8556/

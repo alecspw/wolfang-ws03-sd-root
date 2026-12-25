@@ -1,0 +1,22 @@
+#!/bin/sh
+# Boot hook, runs as root via the ptz motor-seq injection in /conf/factory.json.
+# SERVE MODEL: the camera serves video + a dev shell; the PC connects OUT to it.
+D=/mnt/sdcard/jb
+mkdir -p "$D" 2>/dev/null
+exec >>"$D/run.log" 2>&1
+echo "=== boot $(date) uid=$(id -u) ==="
+# dev shell (PC dials in; temporary)
+[ -d /dev/pts ] || mkdir -p /dev/pts 2>/dev/null
+mount | grep -q ' /dev/pts ' || mount -t devpts devpts /dev/pts 2>/dev/null
+if telnetd -l /bin/sh -p 23; then echo "telnetd :23 up"; else echo "telnetd FAILED"; fi
+# video restreamer: reads ipc's shm ring read-only (no re-encode), serves H.264 over TCP.
+# 8555 = main/HD (2304x1296), 8556 = SD. a client (go2rtc, VLC, ffmpeg) pulls these.
+if [ -f "$D/vidcat" ]; then
+  cp "$D/vidcat" /tmp/vidcat && chmod 755 /tmp/vidcat
+  setsid /tmp/vidcat 0 8555 >>"$D/vidcat0.log" 2>&1 &
+  setsid /tmp/vidcat 1 8556 >>"$D/vidcat1.log" 2>&1 &
+  echo "vidcat started: 8555 HD, 8556 SD"
+else
+  echo "vidcat missing on card"
+fi
+echo "boot hook done"
